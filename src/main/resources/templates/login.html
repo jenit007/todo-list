@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Secure To-Do List</title>
+    <style>
+        /* ====== Global Styles ====== */
+        body {
+            font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #2d3436;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        a {
+            text-decoration: none;
+            transition: 0.3s ease;
+        }
+
+        button {
+            font-family: inherit;
+            transition: background 0.3s ease, transform 0.1s ease;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        /* ====== Header ====== */
+        .app-header {
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            padding: 20px 30px;
+            margin: -30px -30px 40px -30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .welcome-user {
+            font-size: 1em;
+            margin-top: 8px;
+            font-weight: 400;
+            color: #ecf0f1;
+        }
+
+        .welcome-user strong {
+            color: #00cec9;
+            font-weight: 600;
+        }
+
+        /* ====== Buttons ====== */
+        .logout-btn {
+            background: linear-gradient(45deg, #ff7675, #d63031);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .logout-btn:hover {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .add-btn {
+            background: linear-gradient(45deg, #00cec9, #0984e3);
+            color: #fff;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .add-btn:hover {
+            background: linear-gradient(45deg, #019a9a, #0652dd);
+        }
+
+        /* ====== Task Form ====== */
+        .task-form-container {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        input[type="text"] {
+            padding: 14px;
+            width: 65%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            margin-right: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00cec9;
+            box-shadow: 0 0 6px rgba(0,206,201,0.5);
+        }
+
+        /* ====== Filter Controls ====== */
+        .filter-controls {
+            margin-bottom: 25px;
+        }
+
+        .filter-controls a {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 10px;
+            display: inline-block;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .filter-active {
+            background: #00cec9;
+            color: #fff !important;
+        }
+
+        .filter-inactive {
+            background: #ecf0f1;
+            color: #2d3436;
+            border: 1px solid #ccc;
+        }
+
+        .filter-inactive:hover {
+            background: #dfe6e9;
+        }
+
+        /* ====== Table ====== */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+
+        th, td {
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            background: #2d3436;
+            color: #fff;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-done {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: #e67e22;
+            font-weight: 600;
+        }
+
+        td a {
+            color: #0984e3;
+            margin-right: 12px;
+            font-weight: 500;
+        }
+
+        td a:hover {
+            color: #00cec9;
+        }
+
+        /* ====== Empty State ====== */
+        .empty-msg {
+            margin-top: 20px;
+            font-size: 15px;
+            color: #636e72;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div>
+            <h1>📋 Secure To-Do List</h1>
+            <p class="welcome-user" sec:authentication="name">Welcome, <strong>User</strong>!</p>
+        </div>
+        <div class="header-controls">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="task-form-container">
+        <h3>Add a New Task:</h3>
+        <form action="#" th:action="@{/saveTask}" th:object="${task}" method="POST">
+            <input type="text" th:field="*{description}" placeholder="Enter task description..." required>
+            <button type="submit" class="add-btn">➕ Add Task</button>
+        </form>
+    </div>
+
+    <div class="filter-controls">
+        <span style="font-weight: 600; margin-right: 15px; color: #fff;">Filter Tasks:</span>
+        <a th:href="@{/}" th:classappend="${activeFilter == 'all' ? 'filter-active' : 'filter-inactive'}">All Tasks</a>
+        <a th:href="@{/pending}" th:classappend="${activeFilter == 'pending' ? 'filter-active' : 'filter-inactive'}">Pending</a>
+        <a th:href="@{/completed}" th:classappend="${activeFilter == 'completed' ? 'filter-active' : 'filter-inactive'}">Completed</a>
+    </div>
+
+    <h2 style="color:white; margin-bottom:15px;">Current Tasks:</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 10%;">Status</th>
+                <th style="width: 60%;">Description</th>
+                <th style="width: 30%;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="task : ${listTasks}">
+                <td>
+                    <span th:text="${task.completed ? '✅ Done' : '⏳ Pending'}" th:class="${task.completed ? 'status-done' : 'status-pending'}">Status</span>
+                </td>
+                <td th:text="${task.description}">Task Description</td>
+                <td>
+                    <a th:href="@{/completeTask/{id}(id=${task.id})}">
+                        <span th:if="${task.completed}">Mark Pending</span>
+                        <span th:unless="${task.completed}">Mark Complete</span>
+                    </a> |
+                    <a th:href="@{/deleteTask/{id}(id=${task.id})}">Delete</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${listTasks.isEmpty()}" class="empty-msg">No tasks yet! Add one above.</p>
+
+</body>
+</html>
